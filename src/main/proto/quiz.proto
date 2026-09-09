@@ -1,0 +1,27 @@
+syntax = "proto3";
+
+option java_package = "com.matthewsisk.scoreboard";
+option java_multiple_files = true;
+
+service QuizService {
+    rpc AddTeam (AddTeamRequest) returns (AddTeamResponse);
+    rpc SubmitAnswer (SubmitAnswerRequest) returns (SubmitAnswerResponse);
+}
+
+message AddTeamRequest {
+    string team_name = 1;
+}
+
+message AddTeamResponse {
+    bool accepted = 1;
+}
+
+message SubmitAnswerRequest {
+    string team_name = 1;
+    string team_answer = 2;
+}
+
+message SubmitAnswerResponse {
+    bool accepted = 1;
+    int32 team_score = 2;
+}
