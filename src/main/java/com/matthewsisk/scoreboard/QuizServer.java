@@ -6,16 +6,11 @@ import io.grpc.ServerBuilder;
 public class QuizServer {
     public static void main(String[] args) throws Exception {
 
-        Scoreboard scoreboard = new Scoreboard();
-        LiveQuiz liveQuiz = new LiveQuiz();
-
-        Question question = new Question("What was the Beatles first album called?", "Please Please Me");
-
-        liveQuiz.setCurrQuestion(question);
+        RoomManager roomManager = new RoomManager();
 
         Server server = ServerBuilder
             .forPort(50051)
-            .addService(new QuizServiceImpl(scoreboard, liveQuiz))
+            .addService(new QuizServiceImpl(roomManager))
             .build();
 
         server.start();

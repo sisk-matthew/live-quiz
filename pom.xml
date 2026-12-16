@@ -94,6 +94,7 @@
                 <executions>
         
                     <execution>
+                        <?m2e execute onConfiguration?>
 
                         <goals>
 

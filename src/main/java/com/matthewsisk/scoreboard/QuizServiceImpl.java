@@ -4,12 +4,10 @@ import io.grpc.stub.StreamObserver;
 
 public class QuizServiceImpl extends QuizServiceGrpc.QuizServiceImplBase  {
 
-    private Scoreboard scoreboard;
-    private LiveQuiz liveQuiz;
+    private RoomManager roomManager;
 
-    public QuizServiceImpl(Scoreboard scoreboard, LiveQuiz liveQuiz) {
-        this.scoreboard = scoreboard;
-        this.liveQuiz = liveQuiz;
+    public QuizServiceImpl(RoomManager roomManager) {
+        this.roomManager = roomManager;
     }
 
     @Override
@@ -20,7 +18,12 @@ public class QuizServiceImpl extends QuizServiceGrpc.QuizServiceImplBase  {
         AddTeamResponse response;
         String teamName = request.getTeamName();
 
-        if (scoreboard.getTeamByName(teamName) != null){
+        int roomId = request.getRoomId();
+
+        Room room = roomManager.getRoom(roomId);
+        
+
+        if (room == null || room.getScoreboard().getTeamByName(teamName) != null){
             response = AddTeamResponse.newBuilder()
                 .setAccepted(false)
                 .build();
@@ -28,7 +31,7 @@ public class QuizServiceImpl extends QuizServiceGrpc.QuizServiceImplBase  {
 
         else {
             Team team = new Team(teamName);
-            scoreboard.addTeam(team);
+            room.getScoreboard().addTeam(team);
 
             response = AddTeamResponse.newBuilder()
                 .setAccepted(true)
@@ -48,17 +51,31 @@ public class QuizServiceImpl extends QuizServiceGrpc.QuizServiceImplBase  {
         Integer score;
         String teamName = request.getTeamName();
         String teamAnswer = request.getTeamAnswer();
-        
-        Team team = scoreboard.getTeamByName(teamName);
 
-        if (team == null) {
+        int roomId = request.getRoomId();
+
+        Room room = roomManager.getRoom(roomId);
+
+        if (room == null) {
+            response = SubmitAnswerResponse.newBuilder()
+                .setAccepted(false)
+                .build();
+
+            responseObserver.onNext(response);
+            responseObserver.onCompleted();
+            return;
+        }
+
+        Team team = room.getScoreboard().getTeamByName(teamName);
+
+        if (team == null || room.getLiveQuiz().getCurrQuestion() == null) {
             response = SubmitAnswerResponse.newBuilder()
             .setAccepted(false)
             .build();
         }
 
         else {
-            liveQuiz.scoreAnswer(team, teamAnswer);
+            room.getLiveQuiz().scoreAnswer(team, teamAnswer);
             score = team.getScore();
 
             response = SubmitAnswerResponse.newBuilder()
@@ -70,5 +87,43 @@ public class QuizServiceImpl extends QuizServiceGrpc.QuizServiceImplBase  {
         responseObserver.onNext(response);
         responseObserver.onCompleted();
     }
+
+    @Override
+    public void createRoom(
+        CreateRoomRequest request, 
+        StreamObserver<CreateRoomResponse> responseObserver
+    ) {
+        CreateRoomResponse response;
+        Room room = roomManager.createRoom();
+
+        response = CreateRoomResponse.newBuilder()
+            .setRoomId(room.getRoomID())
+            .build();
+
+        responseObserver.onNext(response);
+        responseObserver.onCompleted();
+        
+    }
+
+    @Override
+    public void joinRoom(
+        JoinRoomRequest request, 
+        StreamObserver<JoinRoomResponse> responseObserver
+    ) {
+        JoinRoomResponse response;
+        int roomId = request.getRoomId();
+
+        Room room = roomManager.getRoom(roomId);
+
+        response = JoinRoomResponse.newBuilder()
+            .setAccepted(room != null)
+            .build();
+    
+        responseObserver.onNext(response);
+        responseObserver.onCompleted();
+        
+    }
+
+    
     
 }

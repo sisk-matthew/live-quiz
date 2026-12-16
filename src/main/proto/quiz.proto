@@ -6,10 +6,13 @@ option java_multiple_files = true;
 service QuizService {
     rpc AddTeam (AddTeamRequest) returns (AddTeamResponse);
     rpc SubmitAnswer (SubmitAnswerRequest) returns (SubmitAnswerResponse);
+    rpc CreateRoom (CreateRoomRequest) returns (CreateRoomResponse);
+    rpc JoinRoom (JoinRoomRequest) returns (JoinRoomResponse);
 }
 
 message AddTeamRequest {
     string team_name = 1;
+    int32 room_id = 2;
 }
 
 message AddTeamResponse {
@@ -19,9 +22,26 @@ message AddTeamResponse {
 message SubmitAnswerRequest {
     string team_name = 1;
     string team_answer = 2;
+    int32 room_id = 3;
 }
 
 message SubmitAnswerResponse {
     bool accepted = 1;
     int32 team_score = 2;
+}
+
+message CreateRoomRequest {
+    
+}
+
+message CreateRoomResponse {
+    int32 room_id = 1;
+}
+
+message JoinRoomRequest {
+    int32 room_id = 1;
+}
+
+message JoinRoomResponse {
+    bool accepted = 1;
 }
